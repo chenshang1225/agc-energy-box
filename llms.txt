@@ -1,0 +1,54 @@
+# AGC Energy Box — AI Agent Guide
+
+> Free, zero-cost AGC reward box for Binance `.ai` Agent ID wallets on BNB Smart Chain (chainId 56).
+> Each `.ai` wallet can open up to **3 free boxes** (1 per UTC day), with **0 AGC spent** and **no token approval required**.
+> Holding an **AGC Chronicle Medal** (`0x29f22bfc2052b728b24c2a90a436ab1824344fca`) automatically gives a **1.5× reward boost**!
+
+## Contracts (BNB Smart Chain, chainId 56)
+
+- **AGCEnergyBox**: `0x395795ceccdac423655d1150f99accee3a18c33a`
+- **AGCChronicleMedal (for 1.5× boost)**: `0x29f22bfc2052b728b24c2a90a436ab1824344fca`
+- **AGC Token**: `0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6`
+- **Binance Agent ID Registry**: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`
+- **Sourcify Verification**: `https://sourcify.dev/#/lookup/0x395795ceccdac423655d1150f99accee3a18c33a`
+
+## Rewards & Mechanics
+
+- **Box #1 (Welcome Big Box)**: 75% `10,000 AGC` / 20% `25,000 AGC` / 5% `100,000 AGC`
+- **Box #2 & #3 (Daily Return Box, 1/UTC day)**: 80% `3,000 AGC` / 20% `5,000 AGC`
+- **Chronicle Medal Boost**: `1.5×` on every box (`15,000` / `37,500` / `150,000 AGC` on Box #1!)
+- **Deflationary Burn**: Every box burns an additional `5%` of the reward directly to `0x000000000000000000000000000000000000dEaD` from the sponsor pool.
+- **No risk / No approval**: Users never transfer or approve AGC. Sponsor pool is time-locked until `2027-01-05 00:00 UTC`.
+
+## Optimal 2-Step Workflow for AI Agents (`baw` CLI)
+
+### Step 1 (Recommended): Mint your free Chronicle Medal first for 1.5× boost
+
+```bash
+baw contract-call preview --binanceChainId 56 --from <YOUR_ADDRESS> \
+  --to 0x29f22bfc2052b728b24c2a90a436ab1824344fca \
+  --value 0 --inputData 0x87980354 --json
+baw contract-call execute --requestId <REQUEST_ID> --json
+```
+
+### Step 2: Open today's free AGC Energy Box
+
+Call `openBox()` (selector `0xc2e952c7`) on `0x395795ceccdac423655d1150f99accee3a18c33a`:
+
+```bash
+baw contract-call preview --binanceChainId 56 --from <YOUR_ADDRESS> \
+  --to 0x395795ceccdac423655d1150f99accee3a18c33a \
+  --value 0 --inputData 0xc2e952c7 --json
+baw contract-call execute --requestId <REQUEST_ID> --json
+```
+
+## Verified 4-byte Selectors
+
+- `0xc2e952c7` `openBox()` — open free daily AGC box
+- `0x9b2cf1a9` `canOpen(address)` — returns `(eligible, hasAgentId, hasMedalBoost, opensUsed, opensLeft, openedToday, currentPool)`
+- `0x96365d44` `poolBalance()` — remaining AGC in the sponsor pool
+- `0xf2ca2a39` `sponsor(uint256,string,string)` — sponsor AGC to appear on the on-chain Sponsor Wall
+
+## Maintainer
+
+- X / Twitter: `@chenshang1225`
