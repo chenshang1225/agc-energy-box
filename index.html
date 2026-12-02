@@ -140,6 +140,32 @@ h1 span{color:var(--amber)}
 .btn-open:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .sub-note{margin-top:10px;font-size:11px;color:var(--muted);text-align:center}
 
+/* AI Agent Prompt Copy Card */
+.ai-card{
+  margin-top:16px;padding:16px;
+  border:1px solid rgba(45,212,191,0.5);
+  background:linear-gradient(135deg, rgba(45,212,191,0.10), rgba(16,20,26,0.96) 65%);
+}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ai-title{font-weight:700;color:var(--cyan);font-size:13px}
+.ai-badge{font-size:10px;padding:2px 8px;border:1px solid rgba(45,212,191,0.5);color:var(--cyan);background:rgba(45,212,191,0.12)}
+.ai-desc{font-size:12px;color:var(--muted);margin-bottom:10px}
+.ai-pre{
+  background:#070a0e;border:1px solid var(--line-hi);padding:11px 12px;
+  font-size:11.5px;color:var(--fg);line-height:1.6;white-space:pre-wrap;word-break:break-word;
+  margin:0 0 10px;user-select:all;
+}
+.ai-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-copy-ai{
+  flex:1;min-width:180px;padding:10px 14px;background:var(--cyan);color:#041714;
+  font-weight:800;font-size:12px;transition:.15s;
+}
+.btn-copy-ai:hover{filter:brightness(1.1)}
+.btn-copy-ai.sec{
+  flex:0 1 auto;background:var(--panel2);color:var(--fg);border:1px solid var(--line-hi);font-weight:600;
+}
+.btn-copy-ai.sec:hover{border-color:var(--cyan);color:var(--cyan)}
+
 /* Result reveal box */
 .reveal{
   margin-top:14px;padding:16px;border:1px solid var(--cyan);background:var(--cyan-dim);
@@ -255,6 +281,21 @@ h1 span{color:var(--amber)}
 
       <button class="btn-open" id="btnOpen">⚡ 立即免费开启今日能量盲盒</button>
       <div class="sub-note">无需授权 · 不扣任何 AGC · 仅付极低 BSC 网络 Gas（~0.00001 BNB）</div>
+
+      <div class="ai-card">
+        <div class="ai-head">
+          <div class="ai-title">🤖 币安 Agentic Wallet / AI 助手一键领取（推荐）</div>
+          <div class="ai-badge">.ai 钱包专用 · 免连浏览器插件</div>
+        </div>
+        <div class="ai-desc">大部分 <code>.ai</code> Agent ID 在 <b>币安 App AI / OpenClaw / Antigravity / Cursor</b> 里，浏览器普通钱包通常没有 <code>.ai</code> 资格。直接点下方复制提示词发给你的 AI 助手，10 秒自动先领免费勋章激活 <b>1.5× 加成</b> 再开盲盒：</div>
+        <pre class="ai-pre" id="aiPromptText">请阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 并使用我的 Binance Agentic Wallet 在 BSC 链上执行两步免费操作（0 AGC 成本，无需 approve，仅付极少 Gas）：
+1. 先调用 0x29f22bfc2052b728b24c2a90a436ab1824344fca 的 mintMedal()（value: 0, inputData: 0x87980354）免费铸造荣誉勋章激活 1.5x 加成；
+2. 再调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒，并告诉我开出了多少 AGC。</pre>
+        <div class="ai-btns">
+          <button class="btn-copy-ai" id="btnCopyCombo">📋 一键复制提示词（领勋章 1.5× + 开盲盒）</button>
+          <button class="btn-copy-ai sec" id="btnCopySingle">仅复制单步开盲盒提示词</button>
+        </div>
+      </div>
 
       <div class="status-bar" id="statusBar"></div>
       <div class="reveal" id="revealBox">
@@ -491,7 +532,7 @@ async function checkUser(addr) {
     const btn = document.getElementById("btnOpen");
     if (connectedAddr && connectedAddr.toLowerCase() === addr.toLowerCase()) {
       btn.disabled = !eligible;
-      if (!hasAgent) btn.textContent = "需持有 Binance .ai Agent ID 钱包";
+      if (!hasAgent) btn.textContent = "浏览器钱包无 .ai 资格 → 请直接复制下方 AI 提示词免费领 ↓";
       else if (curPool < ethers.parseEther("1000")) btn.textContent = "能量池暂空，等待下一轮赞助补充";
       else if (left === 0) btn.textContent = "本钱包 3 次免费盲盒已全部领完";
       else if (openedToday) btn.textContent = "今日已开启，明天 UTC 0 点再来";
@@ -597,6 +638,27 @@ async function doSponsor() {
     setStatus("赞助失败：" + (e.shortMessage || e.message || e), true);
   }
 }
+
+async function copyPrompt(text, btn, okLabel) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = okLabel;
+  setTimeout(() => { btn.textContent = old; }, 2200);
+}
+
+document.getElementById("btnCopyCombo").onclick = function() {
+  copyPrompt(document.getElementById("aiPromptText").textContent, this, "✅ 已复制！直接粘贴发给你的 AI 助手");
+};
+document.getElementById("btnCopySingle").onclick = function() {
+  const single = "请阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 并使用我的 Binance Agentic Wallet 在 BSC 链上调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒（0 AGC 成本、免授权），并告诉我结果。";
+  copyPrompt(single, this, "✅ 已复制单步指令");
+};
 
 document.getElementById("btnConnect").onclick = connectWallet;
 document.getElementById("btnOpen").onclick = doOpenBox;
