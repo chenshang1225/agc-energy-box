@@ -320,9 +320,9 @@ h1 span{color:var(--amber)}
         </tbody>
       </table>
 
-      <div class="sec-h" style="margin-top:16px"><span>查询任意地址资格</span></div>
+      <div class="sec-h" style="margin-top:16px"><span>查询任意地址 / .ai 资格</span></div>
       <div class="mini-search">
-        <input class="mini-in" id="previewAddr" placeholder="输入 0x 地址预览资格与 1.5× 状态">
+        <input class="mini-in" id="previewAddr" placeholder="输入 0x 地址或 .ai 名字（如 chenshang.ai）">
         <button class="mini-btn" id="btnPreview">检测</button>
       </div>
       <div style="margin-top:12px;font-size:11px;color:var(--muted)">
@@ -374,6 +374,7 @@ const CFG = {
   AGC: "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6",
   BOX: "0x395795ceccdac423655d1150f99accee3a18c33a",
   MEDAL: "0x29f22bfc2052b728b24c2a90a436ab1824344fca",
+  REGISTRY: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
   MULTICALL3: "0xcA11bde05977b3631167028862bE2a173976CA11",
   MEDAL_URL: window.location.hostname.endsWith("github.io")
     ? `${window.location.origin}/agc-chronicle/`
@@ -401,6 +402,10 @@ const ABI_BOX = [
 const ABI_ERC20 = [
   "function allowance(address,address) view returns (uint256)",
   "function approve(address,uint256) returns (bool)",
+];
+const ABI_REG = [
+  "function ownerOfHandle(string) view returns (address)",
+  "function handleOf(address) view returns (string)",
 ];
 const ABI_MC3 = [
   "function aggregate3(tuple(address target,bool allowFailure,bytes callData)[] calls) view returns (tuple(bool success,bytes returnData)[])",
@@ -506,17 +511,36 @@ async function loadOverview() {
   } catch {}
 }
 
-async function checkUser(addr) {
-  if (!ethers.isAddress(addr)) { setStatus("请输入有效的 BSC 地址", true); return; }
+async function checkUser(rawInput) {
+  const q = (rawInput || "").trim();
+  if (!q) { setStatus("请输入 BSC 地址或 .ai Agent 名字", true); return; }
+  setStatus("");
   try {
     const p = await getRpc();
+    let addr = q;
+    let resolvedLabel = "";
+    if (!ethers.isAddress(q)) {
+      const handle = q.toLowerCase().replace(/\.ai$/, "");
+      const reg = new ethers.Contract(CFG.REGISTRY, ABI_REG, p);
+      const owner = await reg.ownerOfHandle(handle);
+      if (!owner || owner === ethers.ZeroAddress) {
+        setStatus(`未找到 .ai Agent ID：${handle}.ai`, true);
+        return;
+      }
+      addr = ethers.getAddress(owner);
+      resolvedLabel = `${handle}.ai (${shortAddr(addr)})`;
+    } else {
+      addr = ethers.getAddress(q);
+    }
     const c = new ethers.Contract(CFG.BOX, ABI_BOX, p);
     const st = await c.canOpen(addr);
     const [eligible, hasAgent, hasMedal, used, left, openedToday, curPool] = st;
 
     const c1 = document.getElementById("chkAgent");
     c1.className = "chk " + (hasAgent ? "ok" : "warn");
-    document.getElementById("chkAgentV").textContent = hasAgent ? "✓ 已持有 .ai Agent ID" : "✗ 未持有 .ai Agent ID";
+    document.getElementById("chkAgentV").textContent = hasAgent
+      ? (resolvedLabel ? `✓ ${resolvedLabel}` : "✓ 已持有 .ai Agent ID")
+      : "✗ 未持有 .ai Agent ID";
 
     const c2 = document.getElementById("chkMedal");
     c2.className = "chk " + (hasMedal ? "ok" : "warn");
@@ -664,6 +688,9 @@ document.getElementById("btnConnect").onclick = connectWallet;
 document.getElementById("btnOpen").onclick = doOpenBox;
 document.getElementById("btnSponsor").onclick = doSponsor;
 document.getElementById("btnPreview").onclick = () => checkUser(document.getElementById("previewAddr").value.trim());
+document.getElementById("previewAddr").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkUser(e.target.value.trim());
+});
 
 loadOverview();
 </script>
