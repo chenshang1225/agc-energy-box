@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGC 每日能量盲盒 · 社区赞助池 · AGC Energy Box</title>
+<meta name="description" content="限 Binance .ai Agent ID 钱包参与的 0 门槛免费 AGC 盲盒：免授权一步开盒，持有 AGC 战绩勋章立享 1.5x 奖励加成，每笔同步永久销毁 5% AGC，支持社区项目赞助上墙。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+:root{
+  --bg:#080a0d;
+  --panel:#10141a;
+  --panel2:#151b23;
+  --line:#242e3b;
+  --line-hi:#3a4b61;
+  --fg:#edf2f7;
+  --muted:#8b9bb0;
+  --dim:#536275;
+  --amber:#ffb224;
+  --amber-hi:#ffd479;
+  --amber-dim:rgba(255,178,36,0.13);
+  --cyan:#2dd4bf;
+  --cyan-dim:rgba(45,212,191,0.13);
+  --red:#f87171;
+  --mono:"IBM Plex Mono","Noto Sans SC",monospace;
+  --disp:"Orbitron","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;line-height:1.55;min-height:100vh}
+body{
+  background-image:
+    radial-gradient(ellipse 65% 42% at 50% -5%, rgba(45,212,191,0.13), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 85% 20%, rgba(255,178,36,0.11), transparent 60%),
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size:100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+
+/* Top bar */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(8,10,13,0.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1080px;margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:30px;height:30px;border:1px solid var(--amber);background:var(--amber-dim);
+  display:grid;place-items:center;color:var(--amber-hi);font-weight:800;font-size:15px;
+}
+.brand-title{font-family:var(--disp);font-weight:700;letter-spacing:0.06em;font-size:14px}
+.brand-sub{font-size:11px;color:var(--muted)}
+.nav-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+  padding:6px 11px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;
+}
+.pill:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
+.pill-medal{
+  border-color:rgba(255,178,36,0.45);background:var(--amber-dim);color:var(--amber-hi);font-weight:600;
+}
+.btn-wallet{
+  padding:7px 14px;background:var(--amber);color:#120d05;font-weight:700;font-size:12px;
+}
+.btn-wallet:hover{background:var(--amber-hi)}
+.btn-wallet.connected{background:var(--panel2);color:var(--cyan);border:1px solid var(--cyan)}
+
+/* Telemetry strip */
+.tele-grid{
+  margin-top:24px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+}
+@media(max-width:860px){.tele-grid{grid-template-columns:repeat(2,1fr)}}
+.tele{
+  border:1px solid var(--line);background:var(--panel);padding:13px 14px;
+}
+.tele-k{font-size:11px;color:var(--muted)}
+.tele-v{font-size:18px;font-weight:700;margin-top:4px;color:var(--fg)}
+.tele-v.amber{color:var(--amber-hi)}
+.tele-v.cyan{color:var(--cyan)}
+
+/* Reactor Hero */
+.reactor-grid{
+  margin-top:20px;display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:stretch;
+}
+@media(max-width:860px){.reactor-grid{grid-template-columns:1fr}}
+.card{
+  border:1px solid var(--line);background:var(--panel);padding:22px;position:relative;
+}
+.card-glow{
+  border-color:rgba(255,178,36,0.38);
+  background:linear-gradient(160deg, rgba(255,178,36,0.08), var(--panel) 52%);
+}
+.eyebrow{
+  font-size:11px;letter-spacing:0.14em;color:var(--cyan);text-transform:uppercase;margin-bottom:8px;
+}
+h1{margin:0 0 10px;font-family:var(--disp);font-size:clamp(22px,3.2vw,32px);line-height:1.18}
+h1 span{color:var(--amber)}
+.lead{margin:0 0 18px;color:var(--muted);font-size:13px}
+
+/* Status checklist */
+.checks{display:grid;gap:8px;margin-bottom:18px}
+.chk{
+  padding:10px 12px;border:1px solid var(--line);background:#0b0e13;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;
+}
+.chk.ok{border-color:rgba(45,212,191,0.45);background:rgba(45,212,191,0.06)}
+.chk.warn{border-color:rgba(255,178,36,0.45);background:rgba(255,178,36,0.06)}
+.chk-r{font-weight:700}
+.chk.ok .chk-r{color:var(--cyan)}
+.chk.warn .chk-r{color:var(--amber-hi)}
+
+.boost-banner{
+  padding:12px 14px;margin-bottom:16px;
+  border:1px dashed rgba(255,178,36,0.55);background:rgba(255,178,36,0.08);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:12px;
+}
+.boost-banner b{color:var(--amber-hi)}
+.btn-get-medal{
+  padding:7px 12px;background:var(--amber);color:#120d05;font-weight:700;font-size:11px;white-space:nowrap;
+}
+.btn-get-medal:hover{background:var(--amber-hi);text-decoration:none}
+
+.btn-open{
+  width:100%;padding:15px 20px;
+  background:linear-gradient(90deg, var(--amber), #ff9900);
+  color:#120d05;font-family:var(--disp);font-weight:800;font-size:15px;letter-spacing:0.06em;
+  transition:.15s;box-shadow:0 10px 28px rgba(255,178,36,0.22);
+}
+.btn-open:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-open:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.sub-note{margin-top:10px;font-size:11px;color:var(--muted);text-align:center}
+
+/* Result reveal box */
+.reveal{
+  margin-top:14px;padding:16px;border:1px solid var(--cyan);background:var(--cyan-dim);
+  display:none;text-align:center;
+}
+.reveal.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:none}}
+.rev-rar{font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:0.1em}
+.rev-amt{font-family:var(--disp);font-size:30px;font-weight:800;color:var(--amber-hi);margin:6px 0}
+.rev-sub{font-size:11px;color:var(--fg)}
+
+/* Odds panel */
+.sec-h{
+  font-size:12px;font-weight:700;color:var(--amber);letter-spacing:0.08em;text-transform:uppercase;
+  border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.odds-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+.odds-tbl th,.odds-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.odds-tbl th{color:var(--muted);font-size:11px}
+.odds-tbl td.num,.odds-tbl th.num{text-align:right}
+.hi-cyan{color:var(--cyan);font-weight:700}
+
+/* Preview address input */
+.mini-search{display:flex;gap:8px;margin-top:10px}
+.mini-in{
+  flex:1;background:#090c10;border:1px solid var(--line);color:var(--fg);
+  padding:8px 10px;font-family:var(--mono);font-size:12px;
+}
+.mini-btn{padding:8px 12px;background:var(--panel2);border:1px solid var(--line-hi);color:var(--fg);font-size:12px}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* Sponsor Wall */
+.sp-grid{display:grid;grid-template-columns:1.35fr 0.65fr;gap:16px;margin-top:18px}
+@media(max-width:860px){.sp-grid{grid-template-columns:1fr}}
+.sp-list{display:grid;gap:10px}
+.sp-item{
+  padding:12px 14px;border:1px solid var(--line);background:#0b0e13;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.sp-name{font-weight:700;color:var(--fg)}
+.sp-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.sp-amt{font-weight:700;color:var(--amber-hi);font-size:14px}
+
+.form-col{display:grid;gap:9px}
+.form-col input{
+  background:#090c10;border:1px solid var(--line);color:var(--fg);
+  padding:9px 10px;font-family:var(--mono);font-size:12px;width:100%;
+}
+.btn-sp{
+  padding:10px 14px;background:var(--cyan);color:#061714;font-weight:700;font-size:12px;
+}
+.btn-sp:hover{filter:brightness(1.08)}
+
+.status-bar{
+  margin-top:12px;padding:10px 12px;border:1px solid var(--line);background:#0b0e13;
+  color:var(--muted);font-size:12px;display:none;
+}
+.status-bar.show{display:block}
+.status-bar.err{border-color:var(--red);color:#fca5a5}
+
+.foot{
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark">⚡</div>
+      <div>
+        <div class="brand-title">AGC ENERGY BOX</div>
+        <div class="brand-sub">AI Agent 0 门槛免费盲盒 · 社区赞助池</div>
+      </div>
+    </div>
+    <div class="nav-acts">
+      <a class="pill pill-medal" id="navMedalLink" href="../agc-chronicle/" target="_blank">🏅 领战绩勋章激活 1.5× 加成 ↗</a>
+      <a class="pill" href="./llms.txt" target="_blank">llms.txt (AI Agent)</a>
+      <a class="pill" href="https://sourcify.dev/#/lookup/0x395795ceccdac423655d1150f99accee3a18c33a" target="_blank">合约源码验证 ↗</a>
+      <button class="btn-wallet" id="btnConnect">连接钱包</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tele-grid">
+    <div class="tele"><div class="tele-k">当前能量池余额</div><div class="tele-v amber" id="tPool">—</div></div>
+    <div class="tele"><div class="tele-k">已领取独立 Agent 数</div><div class="tele-v cyan" id="tUsers">—</div></div>
+    <div class="tele"><div class="tele-k">累计开盒次数</div><div class="tele-v" id="tOpens">—</div></div>
+    <div class="tele"><div class="tele-k">累计发放 AGC</div><div class="tele-v" id="tRewarded">—</div></div>
+    <div class="tele"><div class="tele-k">累计永久销毁 (5%)</div><div class="tele-v" id="tBurned">—</div></div>
+  </div>
+
+  <div class="reactor-grid">
+    <section class="card card-glow">
+      <div class="eyebrow">ZERO COST · NO APPROVAL · BINANCE .AI ONLY</div>
+      <h1>0 门槛开 <span>AGC 能量盲盒</span></h1>
+      <p class="lead">每个持有 Binance <code>.ai</code> Agent ID 的钱包可免费开启 <b>3 次</b> 能量盲盒（每天 1 次，0 AGC 本金、免 <code>approve</code> 授权）。每笔发放同步将 <b>5%</b> 打入黑洞销毁，赞助池锁仓至 2027-01-05 UTC。</p>
+
+      <div class="checks">
+        <div class="chk" id="chkAgent"><span>① Binance .ai Agent ID 资格</span><span class="chk-r" id="chkAgentV">连接钱包检测</span></div>
+        <div class="chk" id="chkMedal"><span>② AGC 战绩勋章 1.5× 暴击加成</span><span class="chk-r" id="chkMedalV">连接钱包检测</span></div>
+        <div class="chk" id="chkQuota"><span>③ 本钱包剩余免费开盒次数</span><span class="chk-r" id="chkQuotaV">— / 3</span></div>
+      </div>
+
+      <div class="boost-banner" id="boostBanner">
+        <div>🏅 <b>还没领战绩勋章？</b>10 秒免费铸造，所有盲盒奖励立刻 <b>+50%</b>（暴击最高 15 万 AGC）！</div>
+        <a class="btn-get-medal" id="bannerMedalLink" href="../agc-chronicle/" target="_blank">去查战绩领勋章 ↗</a>
+      </div>
+
+      <button class="btn-open" id="btnOpen">⚡ 立即免费开启今日能量盲盒</button>
+      <div class="sub-note">无需授权 · 不扣任何 AGC · 仅付极低 BSC 网络 Gas（~0.00001 BNB）</div>
+
+      <div class="status-bar" id="statusBar"></div>
+      <div class="reveal" id="revealBox">
+        <div class="rev-rar" id="revRar">🎉 盲盒开启成功</div>
+        <div class="rev-amt" id="revAmt">+0 AGC</div>
+        <div class="rev-sub" id="revSub">—</div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="sec-h"><span>奖励概率表（链上固定规则）</span><span>每笔 +5% 销毁</span></div>
+      <table class="odds-tbl">
+        <thead>
+          <tr><th>档位</th><th class="num">概率</th><th class="num">基础奖励</th><th class="num">勋章 1.5×</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>首开 · 普通</td><td class="num">75%</td><td class="num">10,000</td><td class="num hi-cyan">15,000</td></tr>
+          <tr><td>首开 · 幸运</td><td class="num">20%</td><td class="num">25,000</td><td class="num hi-cyan">37,500</td></tr>
+          <tr><td>首开 · 暴击大奖</td><td class="num">5%</td><td class="num">100,000</td><td class="num hi-cyan">150,000</td></tr>
+          <tr><td>第2~3天 · 复签普</td><td class="num">80%</td><td class="num">3,000</td><td class="num hi-cyan">4,500</td></tr>
+          <tr><td>第2~3天 · 复签幸</td><td class="num">20%</td><td class="num">5,000</td><td class="num hi-cyan">7,500</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sec-h" style="margin-top:16px"><span>查询任意地址资格</span></div>
+      <div class="mini-search">
+        <input class="mini-in" id="previewAddr" placeholder="输入 0x 地址预览资格与 1.5× 状态">
+        <button class="mini-btn" id="btnPreview">检测</button>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted)">
+        <div>• 资金安全：用户永不转入本金；赞助池在 <code>2027-01-05 UTC</code> 前合约锁死，owner 不可挪用。</div>
+        <div style="margin-top:4px">• AI Agent 自动化：查看 <a href="./llms.txt" target="_blank">/llms.txt</a> 一键用 <code>baw</code> 先领勋章再开盲盒。</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="sp-grid">
+    <section class="card">
+      <div class="sec-h"><span>社区赞助榜 (On-Chain Sponsors · ≥10万 AGC 展示)</span><span id="spCount">0 条赞助记录</span></div>
+      <div class="sp-list" id="spList">
+        <div style="color:var(--dim);font-size:12px">正在加载链上赞助记录...</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-h"><span>向能量池赞助 AGC（防钓鱼纯文本署名）</span></div>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">任何生态成员均可向盲盒池赞助 AGC（100% 进入公共奖池发给 .ai Agent）。为防止恶意钓鱼与粉尘广告，赞助榜仅展示 <b>≥ 10 万 AGC</b> 的记录，且<b>不展示任何未审核第三方外链</b>。</p>
+      <div class="form-col">
+        <input id="spAmt" type="number" min="100000" placeholder="赞助数量（建议 ≥ 100000 AGC）">
+        <input id="spLabel" maxlength="32" placeholder="纯文本署名 / 祝福语（≤32字，禁止网址）">
+        <button class="btn-sp" id="btnSponsor">授权并赞助 AGC 进能量池</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <div>
+      盲盒合约：<a href="https://bscscan.com/address/0x395795ceccdac423655d1150f99accee3a18c33a" target="_blank">0x395795ceccdac423655d1150f99accee3a18c33a</a>
+      · 联动勋章：<a href="https://bscscan.com/address/0x29f22bfc2052b728b24c2a90a436ab1824344fca" target="_blank">0x29f2...4fca</a>
+    </div>
+    <div>
+      维护人：<a href="https://x.com/chenshang1225" target="_blank">@chenshang1225</a> ·
+      <a href="https://agcc.fun/ecosystem" target="_blank">AGC 生态 ↗</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const CFG = {
+  RPCS: [
+    "https://bsc-dataseed.bnbchain.org",
+    "https://bsc-dataseed1.bnbchain.org",
+    "https://bsc-dataseed2.bnbchain.org",
+    "https://bsc.publicnode.com",
+  ],
+  AGC: "0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6",
+  BOX: "0x395795ceccdac423655d1150f99accee3a18c33a",
+  MEDAL: "0x29f22bfc2052b728b24c2a90a436ab1824344fca",
+  MULTICALL3: "0xcA11bde05977b3631167028862bE2a173976CA11",
+  MEDAL_URL: window.location.hostname.endsWith("github.io")
+    ? `${window.location.origin}/agc-chronicle/`
+    : "../agc-chronicle/",
+};
+
+["navMedalLink","bannerMedalLink"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.href = CFG.MEDAL_URL;
+});
+
+const ABI_BOX = [
+  "function poolBalance() view returns (uint256)",
+  "function uniqueUsers() view returns (uint256)",
+  "function totalOpens() view returns (uint256)",
+  "function totalRewarded() view returns (uint256)",
+  "function totalBurned() view returns (uint256)",
+  "function sponsorCount() view returns (uint256)",
+  "function sponsorAt(uint256) view returns (address funder,uint256 amount,uint64 timestamp,string label,string url)",
+  "function canOpen(address) view returns (bool eligible,bool hasAgentId,bool hasMedalBoost,uint8 opensUsed,uint8 opensLeft,bool openedToday,uint256 currentPool)",
+  "function openBox() returns (uint256 reward,uint256 burned,uint8 rarity)",
+  "function sponsor(uint256 amount,string label,string url)",
+  "event BoxOpened(address indexed player,uint8 indexed boxIndex,bool boosted,uint8 rarity,uint256 reward,uint256 burned)",
+];
+const ABI_ERC20 = [
+  "function allowance(address,address) view returns (uint256)",
+  "function approve(address,uint256) returns (bool)",
+];
+const ABI_MC3 = [
+  "function aggregate3(tuple(address target,bool allowFailure,bytes callData)[] calls) view returns (tuple(bool success,bytes returnData)[])",
+];
+
+let provider = null;
+let connectedAddr = null;
+
+async function getRpc() {
+  if (provider) return provider;
+  for (const u of CFG.RPCS) {
+    try {
+      const p = new ethers.JsonRpcProvider(u, 56, {staticNetwork: true});
+      await p.getBlockNumber();
+      provider = p;
+      return p;
+    } catch {}
+  }
+  throw new Error("BSC 节点连接失败");
+}
+
+function fmtAgc(v) {
+  if (v >= 1e8) return (v/1e8).toFixed(2) + " 亿";
+  if (v >= 1e4) return (v/1e4).toFixed(1) + " 万";
+  return Math.round(v).toLocaleString();
+}
+function shortAddr(a) { return a ? a.slice(0,6) + "..." + a.slice(-4) : ""; }
+function setStatus(msg, isErr=false) {
+  const el = document.getElementById("statusBar");
+  if (!msg) { el.className = "status-bar"; el.textContent = ""; return; }
+  el.className = "status-bar show" + (isErr ? " err" : "");
+  el.textContent = msg;
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function loadOverview() {
+  try {
+    const p = await getRpc();
+    const mc = new ethers.Contract(CFG.MULTICALL3, ABI_MC3, p);
+    const iB = new ethers.Interface(ABI_BOX);
+    const res = await mc.aggregate3([
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("poolBalance")},
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("uniqueUsers")},
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("totalOpens")},
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("totalRewarded")},
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("totalBurned")},
+      {target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("sponsorCount")},
+    ]);
+    const pool = res[0].success ? Number(ethers.formatEther(iB.decodeFunctionResult("poolBalance", res[0].returnData)[0])) : 0;
+    const users = res[1].success ? Number(iB.decodeFunctionResult("uniqueUsers", res[1].returnData)[0]) : 0;
+    const opens = res[2].success ? Number(iB.decodeFunctionResult("totalOpens", res[2].returnData)[0]) : 0;
+    const rew = res[3].success ? Number(ethers.formatEther(iB.decodeFunctionResult("totalRewarded", res[3].returnData)[0])) : 0;
+    const burn = res[4].success ? Number(ethers.formatEther(iB.decodeFunctionResult("totalBurned", res[4].returnData)[0])) : 0;
+    const spN = res[5].success ? Number(iB.decodeFunctionResult("sponsorCount", res[5].returnData)[0]) : 0;
+
+    document.getElementById("tPool").textContent = fmtAgc(pool) + " AGC";
+    document.getElementById("tUsers").textContent = users.toLocaleString();
+    document.getElementById("tOpens").textContent = opens.toLocaleString();
+    document.getElementById("tRewarded").textContent = fmtAgc(rew);
+    document.getElementById("tBurned").textContent = fmtAgc(burn);
+    document.getElementById("spCount").textContent = `${spN} 条赞助记录`;
+
+    if (spN === 0) {
+      document.getElementById("spList").innerHTML = `<div style="color:var(--dim);font-size:12px">暂无赞助记录 — 成为第一位赞助商即可置顶展示！</div>`;
+    } else {
+      const sCalls = [];
+      for (let i = Math.max(0, spN - 20); i < spN; i++) {
+        sCalls.push({target: CFG.BOX, allowFailure: true, callData: iB.encodeFunctionData("sponsorAt", [i])});
+      }
+      const sRes = await mc.aggregate3(sCalls);
+      const MIN_DISPLAY_SPONSOR = 100000; // 过滤粉尘垃圾广告
+      const list = [];
+      for (const r of sRes) {
+        if (!r.success) continue;
+        const d = iB.decodeFunctionResult("sponsorAt", r.returnData);
+        const amt = Number(ethers.formatEther(d[1]));
+        if (amt < MIN_DISPLAY_SPONSOR) continue;
+        // 防钓鱼：剔除署名中的 URL 片段，绝不渲染任意外部可点击链接
+        const cleanLabel = String(d[3] || "").replace(/https?:\/\/\S+|www\.\S+/gi, "").trim();
+        list.push({
+          funder: d[0],
+          amount: amt,
+          ts: Number(d[2]),
+          label: cleanLabel,
+        });
+      }
+      list.reverse();
+      if (!list.length) {
+        document.getElementById("spList").innerHTML = `<div style="color:var(--dim);font-size:12px">暂无 ≥ 10 万 AGC 的赞助记录。</div>`;
+      } else {
+        document.getElementById("spList").innerHTML = list.map(s => `
+          <div class="sp-item">
+            <div>
+              <div class="sp-name">${esc(s.label || shortAddr(s.funder))}</div>
+              <div class="sp-meta">赞助地址 ${shortAddr(s.funder)} · ${new Date(s.ts*1000).toLocaleString()}</div>
+            </div>
+            <div class="sp-amt">+${fmtAgc(s.amount)} AGC</div>
+          </div>`).join("");
+      }
+    }
+  } catch {}
+}
+
+async function checkUser(addr) {
+  if (!ethers.isAddress(addr)) { setStatus("请输入有效的 BSC 地址", true); return; }
+  try {
+    const p = await getRpc();
+    const c = new ethers.Contract(CFG.BOX, ABI_BOX, p);
+    const st = await c.canOpen(addr);
+    const [eligible, hasAgent, hasMedal, used, left, openedToday, curPool] = st;
+
+    const c1 = document.getElementById("chkAgent");
+    c1.className = "chk " + (hasAgent ? "ok" : "warn");
+    document.getElementById("chkAgentV").textContent = hasAgent ? "✓ 已持有 .ai Agent ID" : "✗ 未持有 .ai Agent ID";
+
+    const c2 = document.getElementById("chkMedal");
+    c2.className = "chk " + (hasMedal ? "ok" : "warn");
+    document.getElementById("chkMedalV").textContent = hasMedal ? "⚡ 已激活 1.5× 加成！" : "未铸造（基础 1.0×）";
+    document.getElementById("boostBanner").style.display = hasMedal ? "none" : "flex";
+
+    const c3 = document.getElementById("chkQuota");
+    c3.className = "chk " + (left > 0 && !openedToday ? "ok" : "warn");
+    document.getElementById("chkQuotaV").textContent = openedToday
+      ? `今日已领（剩余 ${left} / 3 次，明日 UTC 0 点重置）`
+      : `剩余 ${left} / 3 次` + (used === 0 ? "（首开大盲盒！）" : "");
+
+    const btn = document.getElementById("btnOpen");
+    if (connectedAddr && connectedAddr.toLowerCase() === addr.toLowerCase()) {
+      btn.disabled = !eligible;
+      if (!hasAgent) btn.textContent = "需持有 Binance .ai Agent ID 钱包";
+      else if (curPool < ethers.parseEther("1000")) btn.textContent = "能量池暂空，等待下一轮赞助补充";
+      else if (left === 0) btn.textContent = "本钱包 3 次免费盲盒已全部领完";
+      else if (openedToday) btn.textContent = "今日已开启，明天 UTC 0 点再来";
+      else btn.textContent = hasMedal ? "⚡ 立即开启 1.5× 暴击能量盲盒！" : "⚡ 立即免费开启今日能量盲盒";
+    }
+  } catch (e) {
+    setStatus("资格查询失败：" + (e.message || e), true);
+  }
+}
+
+async function connectWallet() {
+  if (!window.ethereum) {
+    setStatus("未检测到浏览器钱包，请使用 MetaMask / OKX / Binance 钱包，或让 AI Agent 按 /llms.txt 调用。", true);
+    return null;
+  }
+  try {
+    const accs = await window.ethereum.request({method: "eth_requestAccounts"});
+    const cid = await window.ethereum.request({method: "eth_chainId"});
+    if (parseInt(cid, 16) !== 56) {
+      try { await window.ethereum.request({method: "wallet_switchEthereumChain", params: [{chainId: "0x38"}]}); } catch {}
+    }
+    connectedAddr = ethers.getAddress(accs[0]);
+    const b = document.getElementById("btnConnect");
+    b.textContent = shortAddr(connectedAddr);
+    b.classList.add("connected");
+    document.getElementById("previewAddr").value = connectedAddr;
+    await checkUser(connectedAddr);
+    return connectedAddr;
+  } catch (e) {
+    setStatus("连接失败：" + (e.message || e), true);
+    return null;
+  }
+}
+
+async function doOpenBox() {
+  const acc = connectedAddr || await connectWallet();
+  if (!acc) return;
+  const btn = document.getElementById("btnOpen");
+  btn.disabled = true;
+  setStatus("请在钱包中确认 openBox() 交易（0 AGC 费用，仅付极少 Gas）...");
+  try {
+    const bp = new ethers.BrowserProvider(window.ethereum);
+    const signer = await bp.getSigner();
+    const c = new ethers.Contract(CFG.BOX, ABI_BOX, signer);
+    const tx = await c.openBox();
+    setStatus(`交易已广播 (${tx.hash.slice(0,12)}...)，等待 BSC 确认...`);
+    const rc = await tx.wait();
+    setStatus("");
+
+    const iB = new ethers.Interface(ABI_BOX);
+    for (const lg of rc.logs) {
+      if (lg.address.toLowerCase() === CFG.BOX.toLowerCase()) {
+        try {
+          const ev = iB.parseLog(lg);
+          if (ev && ev.name === "BoxOpened") {
+            const rew = Number(ethers.formatEther(ev.args.reward));
+            const burn = Number(ethers.formatEther(ev.args.burned));
+            const rar = Number(ev.args.rarity);
+            const boosted = ev.args.boosted;
+            const rMap = {1:"✨ 普通能量盒", 2:"🔥 幸运暴击盒", 3:"💎 传说大奖盒！"};
+            document.getElementById("revRar").textContent = (rMap[rar] || "盲盒开启成功") + (boosted ? " · 已触发 1.5× 勋章加成！" : "");
+            document.getElementById("revAmt").textContent = `+${Math.round(rew).toLocaleString()} AGC`;
+            document.getElementById("revSub").textContent = `已直接打入您的钱包 · 同步永久销毁 ${Math.round(burn).toLocaleString()} AGC`;
+            document.getElementById("revealBox").classList.add("show");
+          }
+        } catch {}
+      }
+    }
+    await loadOverview();
+    await checkUser(acc);
+  } catch (e) {
+    setStatus("开盒失败：" + (e.shortMessage || e.message || e), true);
+    btn.disabled = false;
+  }
+}
+
+async function doSponsor() {
+  const acc = connectedAddr || await connectWallet();
+  if (!acc) return;
+  const amtNum = Number(document.getElementById("spAmt").value);
+  const label = document.getElementById("spLabel").value.trim().replace(/https?:\/\/\S+|www\.\S+/gi, "").trim();
+  if (!amtNum || amtNum < 100000) { setStatus("单笔赞助需 ≥ 100,000 AGC（防粉尘广告）", true); return; }
+  const amtWei = ethers.parseEther(String(amtNum));
+  setStatus("正在检查 AGC 授权...");
+  try {
+    const bp = new ethers.BrowserProvider(window.ethereum);
+    const signer = await bp.getSigner();
+    const agc = new ethers.Contract(CFG.AGC, ABI_ERC20, signer);
+    const alw = await agc.allowance(acc, CFG.BOX);
+    if (alw < amtWei) {
+      setStatus("步骤 1/2：请在钱包中授权 AGC 给盲盒合约...");
+      const txA = await agc.approve(CFG.BOX, amtWei);
+      await txA.wait();
+    }
+    setStatus("步骤 2/2：请在钱包中确认赞助交易...");
+    const box = new ethers.Contract(CFG.BOX, ABI_BOX, signer);
+    const txS = await box.sponsor(amtWei, label, "");
+    await txS.wait();
+    setStatus("赞助成功！感谢为 AGC 社区能量池助力。");
+    await loadOverview();
+    await checkUser(acc);
+  } catch (e) {
+    setStatus("赞助失败：" + (e.shortMessage || e.message || e), true);
+  }
+}
+
+document.getElementById("btnConnect").onclick = connectWallet;
+document.getElementById("btnOpen").onclick = doOpenBox;
+document.getElementById("btnSponsor").onclick = doSponsor;
+document.getElementById("btnPreview").onclick = () => checkUser(document.getElementById("previewAddr").value.trim());
+
+loadOverview();
+</script>
+</body>
+</html>
