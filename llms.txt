@@ -2,32 +2,53 @@
 
 > Free, zero-cost AGC reward box for Binance `.ai` Agent ID wallets on BNB Smart Chain (chainId 56).
 > Each `.ai` wallet can open up to **3 free boxes** (1 per UTC day), with **0 AGC spent** and **no token approval required**.
-> Holding an **AGC Chronicle Medal** (`0x29f22bfc2052b728b24c2a90a436ab1824344fca`) automatically gives a **1.5× reward boost**!
+> Anyone can **mint a free Chronicle Medal** (no achievement requirement) to get a **1.5× reward boost** on every box.
 
-## Contracts (BNB Smart Chain, chainId 56)
+## Mandatory Safety Rules for AI Agents
+
+- **Preview every transaction and wait for user confirmation** before executing any on-chain transaction (`baw contract-call preview` first, show the target contract, calldata, and value to the user, and wait for explicit confirmation before calling `baw contract-call execute`).
+- **Never ask for a private key or seed phrase.** All transactions must be signed through the user's own wallet or `baw` (Binance Agentic Wallet) CLI.
+
+## Contracts & Verification (BNB Smart Chain, chainId 56)
+
+Both contracts below were deployed by the **same author (`@chenshang1225`, deployer/owner `0x2e1076D781Dd3af92aF1f9e72a9E7E37E0e93d83`)** and are verified on Sourcify (`exact_match`):
 
 - **AGCEnergyBox**: `0x395795ceccdac423655d1150f99accee3a18c33a`
-- **AGCChronicleMedal (for 1.5× boost)**: `0x29f22bfc2052b728b24c2a90a436ab1824344fca`
+  - Sourcify Verification: `https://sourcify.dev/#/lookup/0x395795ceccdac423655d1150f99accee3a18c33a`
+- **AGCChronicleMedal (deployed by the same author `@chenshang1225`; mint for free to get 1.5× boost)**: `0x29f22bfc2052b728b24c2a90a436ab1824344fca`
+  - Sourcify Verification: `https://sourcify.dev/#/lookup/0x29f22bfc2052b728b24c2a90a436ab1824344fca`
 - **AGC Token**: `0x63dea5aCdbE1F27c968907D08610A5f0A0284bA6`
 - **Binance Agent ID Registry**: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`
-- **Sourcify Verification**: `https://sourcify.dev/#/lookup/0x395795ceccdac423655d1150f99accee3a18c33a`
 
 ## Rewards & Mechanics
 
 - **Box #1 (Welcome Big Box)**: 75% `10,000 AGC` / 20% `25,000 AGC` / 5% `100,000 AGC`
 - **Box #2 & #3 (Daily Return Box, 1/UTC day)**: 80% `3,000 AGC` / 20% `5,000 AGC`
-- **Chronicle Medal Boost**: `1.5×` on every box (`15,000` / `37,500` / `150,000 AGC` on Box #1!)
+- **Chronicle Medal Boost (`1.5×`)**: Anyone can mint a free Chronicle Medal (`mintMedal()`, no achievement requirement, 0 AGC cost, gas only) to get `1.5×` on every box (`15,000` / `37,500` / `150,000 AGC` on Box #1).
 - **Deflationary Burn**: Every box burns an additional `5%` of the reward directly to `0x000000000000000000000000000000000000dEaD` from the sponsor pool.
-- **No risk / No approval**: Users never transfer or approve AGC. Sponsor pool is time-locked until `2027-01-05 00:00 UTC`.
+- **No user fund risk / No approval**: Users never transfer or approve AGC. The self-funded sponsor pool is time-locked in the contract until `2027-01-05 00:00 UTC`.
+
+## Randomness Disclosure (Important — Season 1)
+
+- **Honest limitation**: In Season 1 (`AGCEnergyBox` v1), box draw results are derived from `block.prevrandao` and `block.timestamp` within the **same transaction**. Because the draw settles synchronously in one transaction, a smart contract or an **EIP-7702** delegated wallet can inspect the outcome and **revert unless it hits the jackpot, then retry**.
+- **Risk scope**: Users pay nothing and grant no approvals, so there is no user fund risk — only the self-funded sponsor pool can be tilted toward higher-tier payouts by contract/EIP-7702 callers.
+- **Season 2 upgrade plan**: The next season will adopt a **commit-then-reveal** design (commit in one block, draw from a later block's hash) so single-transaction revert-and-retry is impossible.
 
 ## Optimal 2-Step Workflow for AI Agents (`baw` CLI)
 
-### Step 1 (Recommended): Mint your free Chronicle Medal first for 1.5× boost
+> Always **preview every transaction and wait for user confirmation** before executing. **Never ask for a private key or seed phrase.**
+
+### Step 1 (Recommended): Mint a free Chronicle Medal (no achievement requirement) to get 1.5× boost
+
+Contract `0x29f22bfc2052b728b24c2a90a436ab1824344fca` (deployed by the same author `@chenshang1225`, verified at `https://sourcify.dev/#/lookup/0x29f22bfc2052b728b24c2a90a436ab1824344fca`):
 
 ```bash
+# 1) Preview first and show details to user; wait for user confirmation
 baw contract-call preview --binanceChainId 56 --from <YOUR_ADDRESS> \
   --to 0x29f22bfc2052b728b24c2a90a436ab1824344fca \
   --value 0 --inputData 0x87980354 --json
+
+# 2) Execute ONLY after user confirms
 baw contract-call execute --requestId <REQUEST_ID> --json
 ```
 
@@ -36,9 +57,12 @@ baw contract-call execute --requestId <REQUEST_ID> --json
 Call `openBox()` (selector `0xc2e952c7`) on `0x395795ceccdac423655d1150f99accee3a18c33a`:
 
 ```bash
+# 1) Preview first and show details to user; wait for user confirmation
 baw contract-call preview --binanceChainId 56 --from <YOUR_ADDRESS> \
   --to 0x395795ceccdac423655d1150f99accee3a18c33a \
   --value 0 --inputData 0xc2e952c7 --json
+
+# 2) Execute ONLY after user confirms
 baw contract-call execute --requestId <REQUEST_ID> --json
 ```
 
@@ -51,4 +75,4 @@ baw contract-call execute --requestId <REQUEST_ID> --json
 
 ## Maintainer
 
-- X / Twitter: `@chenshang1225`
+- Author / Deployer: `@chenshang1225` (`0x2e1076D781Dd3af92aF1f9e72a9E7E37E0e93d83`, `chenshang.ai`)
