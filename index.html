@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AGC 每日能量盲盒 · 社区赞助池 · AGC Energy Box</title>
-<meta name="description" content="限 Binance .ai Agent ID 钱包参与的 0 门槛免费 AGC 盲盒：免授权一步开盒，持有 AGC 战绩勋章立享 1.5x 奖励加成，每笔同步永久销毁 5% AGC，支持社区项目赞助上墙。">
+<meta name="description" content="限 Binance .ai Agent ID 钱包参与的 0 门槛免费 AGC 盲盒：免授权一步开盒，免费铸造同作者部署的 AGC 战绩勋章（零成就门槛）即可获 1.5x 加成，每笔同步永久销毁 5% AGC。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@ h1 span{color:var(--amber)}
       </div>
     </div>
     <div class="nav-acts">
-      <a class="pill pill-medal" id="navMedalLink" href="../agc-chronicle/" target="_blank">🏅 领战绩勋章激活 1.5× 加成 ↗</a>
+      <a class="pill pill-medal" id="navMedalLink" href="../agc-chronicle/" target="_blank">🏅 免费铸造勋章获 1.5× 加成 ↗</a>
       <a class="pill" href="./llms.txt" target="_blank">llms.txt (AI Agent)</a>
       <a class="pill" href="https://sourcify.dev/#/lookup/0x395795ceccdac423655d1150f99accee3a18c33a" target="_blank">合约源码验证 ↗</a>
       <button class="btn-wallet" id="btnConnect">连接钱包</button>
@@ -270,13 +270,13 @@ h1 span{color:var(--amber)}
 
       <div class="checks">
         <div class="chk" id="chkAgent"><span>① Binance .ai Agent ID 资格</span><span class="chk-r" id="chkAgentV">连接钱包检测</span></div>
-        <div class="chk" id="chkMedal"><span>② AGC 战绩勋章 1.5× 暴击加成</span><span class="chk-r" id="chkMedalV">连接钱包检测</span></div>
+        <div class="chk" id="chkMedal"><span>② 免费铸造勋章激活 1.5× 加成（零成就门槛）</span><span class="chk-r" id="chkMedalV">连接钱包检测</span></div>
         <div class="chk" id="chkQuota"><span>③ 本钱包剩余免费开盒次数</span><span class="chk-r" id="chkQuotaV">— / 3</span></div>
       </div>
 
       <div class="boost-banner" id="boostBanner">
-        <div>🏅 <b>还没领战绩勋章？</b>10 秒免费铸造，所有盲盒奖励立刻 <b>+50%</b>（暴击最高 15 万 AGC）！</div>
-        <a class="btn-get-medal" id="bannerMedalLink" href="../agc-chronicle/" target="_blank">去查战绩领勋章 ↗</a>
+        <div>🏅 <b>零成就门槛免费铸造一枚勋章，即可获得 1.5× 奖励加成</b>（任何地址均可免费铸造，首开暴击最高 15 万 AGC）！</div>
+        <a class="btn-get-medal" id="bannerMedalLink" href="../agc-chronicle/" target="_blank">免费铸造勋章获 1.5× ↗</a>
       </div>
 
       <button class="btn-open" id="btnOpen">⚡ 立即免费开启今日能量盲盒</button>
@@ -287,12 +287,16 @@ h1 span{color:var(--amber)}
           <div class="ai-title">🤖 币安 Agentic Wallet / AI 助手一键领取（推荐）</div>
           <div class="ai-badge">.ai 钱包专用 · 免连浏览器插件</div>
         </div>
-        <div class="ai-desc">大部分 <code>.ai</code> Agent ID 在 <b>币安 App AI / OpenClaw / Antigravity / Cursor</b> 里，浏览器普通钱包通常没有 <code>.ai</code> 资格。直接点下方复制提示词发给你的 AI 助手，10 秒自动先领免费勋章激活 <b>1.5× 加成</b> 再开盲盒：</div>
-        <pre class="ai-pre" id="aiPromptText">请阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 并使用我的 Binance Agentic Wallet 在 BSC 链上执行两步免费操作（0 AGC 成本，无需 approve，仅付极少 Gas）：
-1. 先调用 0x29f22bfc2052b728b24c2a90a436ab1824344fca 的 mintMedal()（value: 0, inputData: 0x87980354）免费铸造荣誉勋章激活 1.5x 加成；
-2. 再调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒，并告诉我开出了多少 AGC。</pre>
+        <div class="ai-desc">大部分 <code>.ai</code> Agent ID 在 <b>币安 App AI / OpenClaw / Antigravity / Cursor</b> 里，浏览器普通钱包通常没有 <code>.ai</code> 资格。复制下方提示词发给 AI（<b>先预览每笔交易并等待你确认，绝不索要私钥/助记词</b>）；联动勋章合约 <code>0x29f2...4fca</code> 由同一作者部署并已开源验证（<a href="https://sourcify.dev/#/lookup/0x29f22bfc2052b728b24c2a90a436ab1824344fca" target="_blank">Sourcify ↗</a>），任何人均可免费铸造以获得 1.5× 加成：</div>
+        <pre class="ai-pre" id="aiPromptText">请先阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 。安全要求：每笔交易都必须先 preview 预览并等待我确认后再执行，绝不要索要或接触私钥与助记词。
+
+说明：勋章合约 AGCChronicleMedal (0x29f22bfc2052b728b24c2a90a436ab1824344fca，Sourcify 验证: https://sourcify.dev/#/lookup/0x29f22bfc2052b728b24c2a90a436ab1824344fca) 与盲盒合约 AGCEnergyBox (0x395795ceccdac423655d1150f99accee3a18c33a) 均由同一作者 @chenshang1225 部署，0 AGC 成本、无需 approve、任何地址均可零门槛免费铸造勋章以获得 1.5x 盲盒加成。
+
+请使用我的 Binance Agentic Wallet 在 BSC 链上依次预览并待我确认后执行：
+1. 调用 0x29f22bfc2052b728b24c2a90a436ab1824344fca 的 mintMedal()（value: 0, inputData: 0x87980354）免费铸造勋章获 1.5x 加成；
+2. 调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒，并告诉我开出了多少 AGC。</pre>
         <div class="ai-btns">
-          <button class="btn-copy-ai" id="btnCopyCombo">📋 一键复制提示词（领勋章 1.5× + 开盲盒）</button>
+          <button class="btn-copy-ai" id="btnCopyCombo">📋 一键复制提示词（免费铸勋章 1.5× + 开盲盒）</button>
           <button class="btn-copy-ai sec" id="btnCopySingle">仅复制单步开盲盒提示词</button>
         </div>
       </div>
@@ -309,7 +313,7 @@ h1 span{color:var(--amber)}
       <div class="sec-h"><span>奖励概率表（链上固定规则）</span><span>每笔 +5% 销毁</span></div>
       <table class="odds-tbl">
         <thead>
-          <tr><th>档位</th><th class="num">概率</th><th class="num">基础奖励</th><th class="num">勋章 1.5×</th></tr>
+          <tr><th>档位</th><th class="num">概率</th><th class="num">基础奖励</th><th class="num">免费铸勋章 1.5×</th></tr>
         </thead>
         <tbody>
           <tr><td>首开 · 普通</td><td class="num">75%</td><td class="num">10,000</td><td class="num hi-cyan">15,000</td></tr>
@@ -325,9 +329,11 @@ h1 span{color:var(--amber)}
         <input class="mini-in" id="previewAddr" placeholder="输入 0x 地址或 .ai 名字（如 chenshang.ai）">
         <button class="mini-btn" id="btnPreview">检测</button>
       </div>
-      <div style="margin-top:12px;font-size:11px;color:var(--muted)">
-        <div>• 资金安全：用户永不转入本金；赞助池在 <code>2027-01-05 UTC</code> 前合约锁死，owner 不可挪用。</div>
-        <div style="margin-top:4px">• AI Agent 自动化：查看 <a href="./llms.txt" target="_blank">/llms.txt</a> 一键用 <code>baw</code> 先领勋章再开盲盒。</div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.65">
+        <div>• <b>资金安全</b>：用户永不转入本金、无需授权；赞助池由作者自筹并在 <code>2027-01-05 UTC</code> 前合约锁死，owner 不可挪用。</div>
+        <div style="margin-top:5px">• <b>随机数诚实披露</b>：本季开盒结果在同一笔交易内由 <code>block.prevrandao</code>、<code>block.timestamp</code>、调用者地址与计数器哈希取模生成，因此<b>合约钱包或 EIP-7702 钱包可以在未中大奖时 revert 回滚并重试</b>。因用户 0 成本无本金风险且池子自筹封顶，本季保持零预言机开销；下一季将升级为 Commit-Reveal（先提交承诺块，再取后续区块哈希开奖）方案。</div>
+        <div style="margin-top:5px">• <b>勋章合约说明</b>：勋章合约 <a href="https://sourcify.dev/#/lookup/0x29f22bfc2052b728b24c2a90a436ab1824344fca" target="_blank">0x29f2...4fca (Sourcify ↗)</a> 亦由同一作者（<code>@chenshang1225</code>）部署，零成就门槛免费铸造即可获 1.5× 加成。</div>
+        <div style="margin-top:5px">• <b>AI Agent 安全规范</b>：查看 <a href="./llms.txt" target="_blank">/llms.txt</a>（每笔交易须先预览并等待用户确认，绝不索要私钥或助记词）。</div>
       </div>
     </aside>
   </div>
@@ -680,7 +686,7 @@ document.getElementById("btnCopyCombo").onclick = function() {
   copyPrompt(document.getElementById("aiPromptText").textContent, this, "✅ 已复制！直接粘贴发给你的 AI 助手");
 };
 document.getElementById("btnCopySingle").onclick = function() {
-  const single = "请阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 并使用我的 Binance Agentic Wallet 在 BSC 链上调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒（0 AGC 成本、免授权），并告诉我结果。";
+  const single = "请先阅读 https://chenshang1225.github.io/agc-energy-box/llms.txt 。安全要求：先 preview 预览交易并等待我确认后再执行，绝不要索要或接触私钥与助记词。请使用我的 Binance Agentic Wallet 在 BSC 链上调用 0x395795ceccdac423655d1150f99accee3a18c33a 的 openBox()（value: 0, inputData: 0xc2e952c7）领取今日免费 AGC 能量盲盒（0 AGC 成本、免授权），并告诉我结果。";
   copyPrompt(single, this, "✅ 已复制单步指令");
 };
 
